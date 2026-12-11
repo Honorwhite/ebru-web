@@ -1,0 +1,34 @@
+# robots.txt — Uzm. Kl. Psk. Ebru Özkurt Topçu (Adana Ziyapaşa)
+# Arama motorları ve yapay zeka (GEO) tarayıcıları için tam erişim
+
+User-agent: *
+Allow: /
+
+# OpenAI / ChatGPT Search & GEO
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+# Perplexity AI
+User-agent: PerplexityBot
+Allow: /
+
+# Anthropic Claude
+User-agent: ClaudeBot
+Allow: /
+
+# Google AI / Gemini
+User-agent: Google-Extended
+Allow: /
+
+# Apple Intelligence
+User-agent: Applebot-Extended
+Allow: /
+
+Sitemap: https://klinikpsikologebruozkurttopcu.com/sitemap.xml
+# GEO AI Özet Dosyası: https://klinikpsikologebruozkurttopcu.com/llms.txt
