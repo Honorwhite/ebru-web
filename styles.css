@@ -3446,8 +3446,10 @@ ul {
   background: var(--terracotta);
 }
 
-/* Mobile-only Bottom Navigation Bar (hidden on desktop) */
-.mobile-bottom-bar {
+/* Mobile-only Bottom Navigation Bar & PWA Install Banner (hidden on desktop) */
+.mobile-bottom-bar,
+.pwa-install-bar,
+.ios-install-overlay {
   display: none;
 }
 
@@ -3910,5 +3912,261 @@ ul {
 
   .mbb-item-primary:active {
     background: var(--espresso);
+  }
+
+  /* 5. Mobile PWA Install Notification Bar (Sits Right Above Bottom Navbar) */
+  .pwa-install-bar {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    z-index: 94;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px 9px 11px;
+    border-radius: 16px;
+    background: rgba(45, 35, 29, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba(242, 216, 116, 0.28);
+    box-shadow: 0 10px 28px rgba(32, 23, 17, 0.24);
+    color: #FAF6EE;
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+    transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pwa-install-bar.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .pwa-bar-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid rgba(242, 216, 116, 0.45);
+    flex-shrink: 0;
+  }
+
+  .pwa-bar-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .pwa-bar-text {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.25;
+  }
+
+  .pwa-bar-text strong {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #FFFFFF;
+  }
+
+  .pwa-bar-text span {
+    display: block;
+    font-size: 0.68rem;
+    color: rgba(250, 246, 238, 0.78);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pwa-bar-cta {
+    padding: 7px 13px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(135deg, var(--hero-gold-bright) 0%, var(--hero-gold) 100%);
+    color: #2A1F18;
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .pwa-bar-cta:active {
+    transform: scale(0.95);
+  }
+
+  .pwa-bar-close {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    color: rgba(250, 246, 238, 0.72);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .pwa-bar-close svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* iOS Safari Install Guide Bottom-Sheet Modal */
+  .ios-install-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 220;
+    background: rgba(32, 23, 17, 0.56);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .ios-install-overlay.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .ios-install-sheet {
+    width: 100%;
+    max-width: 420px;
+    background: var(--bg-cream);
+    border-radius: 24px;
+    padding: 22px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -10px 44px rgba(32, 23, 17, 0.28);
+    border: 1px solid var(--border-hairline);
+    transform: translateY(28px);
+    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .ios-install-overlay.is-open .ios-install-sheet {
+    transform: translateY(0);
+  }
+
+  .ios-sheet-handle {
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--taupe-light);
+    margin: 0 auto 16px;
+  }
+
+  .ios-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .ios-sheet-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+
+  .ios-sheet-brand img {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid var(--border-hairline);
+  }
+
+  .ios-sheet-brand strong {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    color: var(--espresso);
+    line-height: 1.15;
+  }
+
+  .ios-sheet-brand span {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--terracotta);
+    font-weight: 500;
+  }
+
+  .ios-sheet-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--bg-linen);
+    color: var(--espresso);
+    display: grid;
+    place-items: center;
+  }
+
+  .ios-sheet-close svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ios-sheet-intro {
+    font-size: 0.84rem;
+    color: var(--ink-body);
+    line-height: 1.55;
+    margin-bottom: 16px;
+  }
+
+  .ios-steps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .ios-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    border-radius: 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-hairline);
+  }
+
+  .ios-step-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--bg-linen);
+    color: var(--claret);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .ios-step-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .ios-step p {
+    font-size: 0.8rem;
+    color: var(--ink-body);
+    line-height: 1.45;
+  }
+
+  .ios-step strong {
+    color: var(--espresso);
+  }
+
+  .ios-sheet-done {
+    width: 100%;
+    padding: 12px 18px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--claret) 0%, #442225 100%);
+    color: #FFFDF9;
+    font-size: 0.84rem;
+    font-weight: 600;
   }
 }

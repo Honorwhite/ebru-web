@@ -246,4 +246,214 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ---------- 9. Dynamic Footer Year ---------- */
   const yearEl = document.getElementById('currentYear');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+  /* ---------- 10. Mobile WebApp (PWA) Install Banner (Android Chrome & iOS Safari) ---------- */
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  const DISMISS_KEY = 'eot_pwa_dismissed_at';
+  const DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 gün
+  const isStandalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+
+  const isDismissedRecently = () => {
+    try {
+      const ts = Number(localStorage.getItem(DISMISS_KEY) || 0);
+      return ts > 0 && Date.now() - ts < DISMISS_TTL_MS;
+    } catch {
+      return false;
+    }
+  };
+
+  const ua = navigator.userAgent || '';
+  const isAndroidChrome =
+    /Android/i.test(ua) &&
+    /Chrome/i.test(ua) &&
+    !/EdgA|OPR|SamsungBrowser/i.test(ua);
+  const isIOS =
+    /iPad|iPhone|iPod/.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isIOSSafari =
+    isIOS &&
+    /Safari/i.test(ua) &&
+    !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/i.test(ua);
+  const isMobileViewport = () => window.innerWidth <= 760;
+
+  let deferredInstallPrompt = null;
+  let installBarEl = null;
+  let iosModalEl = null;
+
+  const createInstallBar = (mode) => {
+    if (installBarEl || isStandalone || isDismissedRecently() || !isMobileViewport()) return;
+
+    const bar = document.createElement('div');
+    bar.className = 'pwa-install-bar';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Uygulamayı Ana Ekrana Ekle');
+    bar.innerHTML = `
+      <span class="pwa-bar-icon">
+        <img src="web-app-manifest-192x192.png" alt="Uzm. Kl. Psk. Ebru Özkurt Topçu" />
+      </span>
+      <div class="pwa-bar-text">
+        <strong>Ana Ekrana Ekle</strong>
+        <span>${mode === 'ios' ? 'Safari ile uygulama gibi hızlı erişin' : 'Uygulama olarak tek dokunuşla kurun'}</span>
+      </div>
+      <button type="button" class="pwa-bar-cta" id="pwaInstallBtn">
+        ${mode === 'ios' ? 'Nasıl Kurulur?' : 'Kur'}
+      </button>
+      <button type="button" class="pwa-bar-close" id="pwaDismissBtn" aria-label="Bildirimi Kapat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    `;
+
+    document.body.appendChild(bar);
+    installBarEl = bar;
+
+    requestAnimationFrame(() => {
+      setTimeout(() => bar.classList.add('is-visible'), 60);
+    });
+
+    bar.querySelector('#pwaDismissBtn').addEventListener('click', () => {
+      try {
+        localStorage.setItem(DISMISS_KEY, String(Date.now()));
+      } catch {}
+      bar.classList.remove('is-visible');
+      setTimeout(() => bar.remove(), 400);
+      installBarEl = null;
+    });
+
+    bar.querySelector('#pwaInstallBtn').addEventListener('click', async () => {
+      if (mode === 'android' && deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        try {
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            bar.classList.remove('is-visible');
+            setTimeout(() => bar.remove(), 400);
+            installBarEl = null;
+          }
+        } catch {}
+        deferredInstallPrompt = null;
+      } else if (mode === 'ios') {
+        openIOSInstallModal();
+      }
+    });
+  };
+
+  const openIOSInstallModal = () => {
+    if (!iosModalEl) {
+      const overlay = document.createElement('div');
+      overlay.className = 'ios-install-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-labelledby', 'iosSheetTitle');
+      overlay.innerHTML = `
+        <div class="ios-install-sheet">
+          <div class="ios-sheet-handle" aria-hidden="true"></div>
+          <div class="ios-sheet-head">
+            <div class="ios-sheet-brand">
+              <img src="apple-touch-icon.png" alt="Uzm. Kl. Psk. Ebru Özkurt Topçu" />
+              <div>
+                <strong id="iosSheetTitle">Ana Ekrana Ekle</strong>
+                <span>Safari ile 3 Kolay Adım</span>
+              </div>
+            </div>
+            <button type="button" class="ios-sheet-close" id="iosSheetClose" aria-label="Kapat">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <p class="ios-sheet-intro">
+            Web sitemizi telefonunuzun ana ekranına ekleyerek randevu, blog ve konum bilgilerine uygulama gibi tek dokunuşla ulaşabilirsiniz.
+          </p>
+
+          <ol class="ios-steps-list">
+            <li class="ios-step">
+              <span class="ios-step-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+              </span>
+              <p><strong>1.</strong> Safari alt menüsündeki <strong>Paylaş</strong> simgesine dokunun.</p>
+            </li>
+            <li class="ios-step">
+              <span class="ios-step-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
+              </span>
+              <p><strong>2.</strong> Açılan listede aşağı kaydırıp <strong>“Ana Ekrana Ekle”</strong> seçeneğine dokunun.</p>
+            </li>
+            <li class="ios-step">
+              <span class="ios-step-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              </span>
+              <p><strong>3.</strong> Sağ üst köşedeki <strong>“Ekle”</strong> butonuna dokunarak kurulumu tamamlayın.</p>
+            </li>
+          </ol>
+
+          <button type="button" class="ios-sheet-done" id="iosSheetDone">Anladım</button>
+        </div>
+      `;
+
+      document.body.appendChild(overlay);
+      iosModalEl = overlay;
+
+      const closeSheet = () => {
+        overlay.classList.remove('is-open');
+        document.body.style.overflow = '';
+      };
+
+      overlay.querySelector('#iosSheetClose').addEventListener('click', closeSheet);
+      overlay.querySelector('#iosSheetDone').addEventListener('click', closeSheet);
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) closeSheet();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && overlay.classList.contains('is-open')) closeSheet();
+      });
+    }
+
+    requestAnimationFrame(() => {
+      iosModalEl.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+    });
+  };
+
+  const scheduleInstallBar = (mode) => {
+    if (isStandalone || isDismissedRecently() || !isMobileViewport()) return;
+    let shown = false;
+    const trigger = () => {
+      if (shown) return;
+      shown = true;
+      window.removeEventListener('scroll', onFirstScroll);
+      createInstallBar(mode);
+    };
+    const onFirstScroll = () => {
+      if (window.scrollY > 240) trigger();
+    };
+    window.addEventListener('scroll', onFirstScroll, { passive: true });
+    setTimeout(trigger, 4000);
+  };
+
+  // Android Chrome (real Android mobile only): capture native install prompt
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (isAndroidChrome && isMobileViewport()) {
+      scheduleInstallBar('android');
+    }
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    if (installBarEl) {
+      installBarEl.classList.remove('is-visible');
+      setTimeout(() => installBarEl?.remove(), 400);
+      installBarEl = null;
+    }
+  });
+
+  // iOS Safari (real iOS Safari only): show install bar and open 3-step guide sheet
+  if (isIOSSafari && isMobileViewport()) {
+    scheduleInstallBar('ios');
+  }
 });

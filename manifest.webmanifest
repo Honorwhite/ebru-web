@@ -1,0 +1,26 @@
+{
+  "name": "Uzm. Kl. Psk. Ebru Özkurt Topçu",
+  "short_name": "Ebru Özkurt Topçu",
+  "description": "Adana Ziyapaşa Uzman Klinik Psikolog — Bireysel, Aile & Çift Terapisi, EMDR ve Doğum Psikolojisi.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#482f1d",
+  "theme_color": "#482f1d",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "web-app-manifest-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "web-app-manifest-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
